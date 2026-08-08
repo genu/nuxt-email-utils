@@ -50,4 +50,14 @@ describe("compileCss", () => {
 
     expect(css).not.toContain(".text-red-700");
   });
+
+  it("rejects when the theme CSS imports a stylesheet loadStylesheet cannot resolve", async () => {
+    await expect(
+      compileCss({
+        themeCss: '@import "not-tailwind";',
+        tailwindIndexCss,
+        candidates: ["p-2"],
+      }),
+    ).rejects.toThrow("not-tailwind");
+  });
 });
