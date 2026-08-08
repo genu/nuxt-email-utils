@@ -1,0 +1,26 @@
+{
+  "name": "email-pipeline-spike",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "postinstall": "nuxt prepare",
+    "test": "vitest run",
+    "verify:workerd": "bash scripts/verify-workerd.sh"
+  },
+  "dependencies": {
+    "@maizzle/framework": "6.0.13",
+    "culori": "4.0.2",
+    "html-to-text": "10.0.0",
+    "nuxt": "4.5.2",
+    "postcss": "8.5.6",
+    "tailwindcss": "4.3.3",
+    "vue": "3.5.41"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-vue": "6.0.8",
+    "vitest": "4.1.10",
+    "wrangler": "4.120.0"
+  }
+}
