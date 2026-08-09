@@ -1,0 +1,4 @@
+412 Ellsworth Ave
+Base: 42150
+Conservative: 11400
+Stress: -8300

@@ -21,7 +21,11 @@ describe("applyTransforms", () => {
 
   it("converts presentational attributes to styles", async () => {
     const out = applyTransforms('<table width="100%"><tr><td>x</td></tr></table>', "");
-    expect(out).toContain("width:100%");
+    // Whitespace after the colon is not part of the behaviour under test —
+    // `attributeToStyle` hardcodes `${attr}: ${value}`. Asserting the literal
+    // `width:100%` previously forced a whitespace-compaction pass to exist in
+    // production code purely to satisfy this line.
+    expect(out).toMatch(/width:\s*100%/);
   });
 
   it("expands three-digit hex to six", async () => {
