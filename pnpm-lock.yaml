@@ -11,6 +11,9 @@ importers:
       '@maizzle/framework':
         specifier: 6.0.13
         version: 6.0.13(@nuxt/kit@4.5.2(magic-string@1.1.0)(magicast@0.5.4)(rolldown@1.2.3)(unplugin@3.3.0(esbuild@0.28.2)(rolldown@1.2.3)(rollup@4.62.4)(vite@8.2.1(esbuild@0.28.2)(jiti@2.7.0)(terser@5.49.2)(yaml@2.9.0))))(@oxc-project/types@0.143.0)(@vue/compiler-sfc@3.5.41)(esbuild@0.28.2)(lightningcss@1.33.0)(rolldown@1.2.3)(rollup@4.62.4)(shiki@4.4.2)(tailwind-merge@3.6.0)(terser@5.49.2)(vue@3.5.41(typescript@6.0.3))(yaml@2.9.0)
+      color-shorthand-hex-to-six-digit:
+        specifier: 5.1.3
+        version: 5.1.3
       culori:
         specifier: 4.0.2
         version: 4.0.2
