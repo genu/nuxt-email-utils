@@ -24,6 +24,37 @@ export function lowerColors(css: string): string {
   });
 }
 
+/**
+ * Lowers Tailwind v4 output toward email-safe CSS: `resolveProps` inlines
+ * custom properties into the rules that use them, `pruneVars` drops the
+ * now-dead declarations, and `lowerColors` converts `oklch()` to hex/rgba.
+ *
+ * KNOWN GAPS — the output is NOT unconditionally email-safe. Two constructs
+ * survive, both pinned by tests in test/lower.test.ts so they cannot regress
+ * silently. Tasks 4-6 build on this function; do not assume more than this:
+ *
+ * 1. `color-mix()` survives, and this one loses colour. Tailwind compiles the
+ *    `/N` opacity modifier to it — `text-red-700/50` emits
+ *    `color: color-mix(in srgb, #c10007 50%, transparent)` plus an
+ *    `@supports`-guarded `in oklab` variant, and NO plain-colour fallback.
+ *    Outlook's Word engine supports neither form, so it drops both and the
+ *    text renders in whatever colour it inherited — silent colour loss, the
+ *    same failure class the `oklch()` conversion above exists to close.
+ *    Trigger: any `/N` opacity modifier in a template. Avoid them for now.
+ *    A reduction to `rgba()` is tractable (the inputs are already hex by this
+ *    point, and `parse`/`formatRgb` are already imported) but is deliberately
+ *    out of scope here. Note the `color-mix()` in the preflight `::placeholder`
+ *    rule is NOT the same problem: it is preceded by `color: currentcolor`, so
+ *    it degrades benignly.
+ *
+ * 2. One `var()` survives, for gradients only. `bg-gradient-to-r` emits
+ *    `background-image: linear-gradient(var(--tw-gradient-stops))`; the
+ *    `@property` supplying that name has no `initial-value`, and `resolveProps`
+ *    removes `@property` rules, so nothing can resolve it. Low impact (CSS
+ *    gradients are already unusable in Outlook), but it means `lowerCss` does
+ *    not return var-free CSS for arbitrary utilities — only for the ones email
+ *    can use anyway.
+ */
 export async function lowerCss(css: string): Promise<string> {
   const processed = await postcss([
     resolveProps(),

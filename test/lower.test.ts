@@ -37,7 +37,9 @@ describe("lowerCss", () => {
       await compileCss({ themeCss, tailwindIndexCss, candidates: ["text-red-700", "p-2"] }),
     );
 
-    expect(css).not.toContain("var(--");
+    // Case-insensitive: CSS function names are, so a `VAR(--x)` slipping
+    // through must fail this too.
+    expect(css).not.toMatch(/var\(--/i);
   });
 
   it("leaves no oklch() in output", async () => {
@@ -45,7 +47,10 @@ describe("lowerCss", () => {
       await compileCss({ themeCss, tailwindIndexCss, candidates: ["text-red-700"] }),
     );
 
-    expect(css).not.toContain("oklch(");
+    // Case-insensitive: `not.toContain("oklch(")` would pass against an
+    // implementation that let `OKLCH(` through, which is exactly the
+    // regression the case handling in lowerColors exists to prevent.
+    expect(css).not.toMatch(/oklch\(/i);
   });
 
   it("preserves the resolved color as a usable value", async () => {
@@ -62,5 +67,38 @@ describe("lowerCss", () => {
     );
 
     expect(css).toContain("@media");
+  });
+});
+
+/**
+ * These pin the two constructs lowerCss does NOT handle, so the next task
+ * cannot assume a stronger guarantee than the one above actually establishes.
+ * Both assert the CURRENT behaviour and neither describes DESIRED behaviour —
+ * if a later change makes one of them fail, that is an improvement, and the
+ * test should be replaced with the stronger assertion rather than patched.
+ * See the KNOWN GAPS block on lowerCss in server/utils/email/lower.ts.
+ */
+describe("lowerCss known gaps", () => {
+  it("KNOWN GAP: leaves color-mix() from /N opacity modifiers, with no plain-colour fallback", async () => {
+    const css = await lowerCss(
+      await compileCss({ themeCss, tailwindIndexCss, candidates: ["text-red-700/50"] }),
+    );
+
+    // Outlook's Word engine supports neither color-mix() form, drops both, and
+    // renders the inherited colour instead — silent colour loss.
+    expect(css).toContain("color-mix(");
+    // The oklch inputs still lower correctly; it is only the wrapper that survives.
+    expect(css).toContain("#c10007");
+    expect(css).not.toMatch(/oklch\(/i);
+  });
+
+  it("KNOWN GAP: leaves one var() in gradient utilities, so output is not var-free in general", async () => {
+    const css = await lowerCss(
+      await compileCss({ themeCss, tailwindIndexCss, candidates: ["bg-gradient-to-r"] }),
+    );
+
+    // --tw-gradient-stops comes from an @property with no initial-value, and
+    // resolveProps removes @property rules, so nothing can resolve it.
+    expect(css).toContain("var(--tw-gradient-stops)");
   });
 });
