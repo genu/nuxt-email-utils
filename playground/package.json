@@ -1,5 +1,5 @@
 {
-  "name": "email-pipeline-spike",
+  "name": "nuxt-email-utils-playground",
   "private": true,
   "type": "module",
   "scripts": {
