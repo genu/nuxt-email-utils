@@ -6,7 +6,8 @@ Tailwind-authored Vue email templates, compiled to email-safe markup, rendered
 > **Status: proven spike, not a module yet.** There is no `src/`, no Nuxt
 > module, and nothing published. What exists is a working end-to-end pipeline
 > in `playground/`, verified in real `workerd`. Read [the design
-> spec](docs/design-spec.md) before building on it.
+> spec](docs/design-spec.md) and the [handoff notes](docs/HANDOFF.md) before
+> building on it.
 
 ## Why this exists
 
@@ -74,7 +75,7 @@ Stated plainly because a green suite here is easy to over-read:
 
 ```
 playground/    the working spike — a self-contained Nuxt app, own package.json
-docs/          design spec and the Milestone 1 implementation plan
+docs/          design spec, handoff notes, Milestone 1 implementation plan
 ```
 
 `playground/` is runnable exactly as-is:
